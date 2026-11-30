@@ -1,9 +1,10 @@
 [Setup]
 AppId={{7B2E4C9A-18D4-4E83-A1C9-6F38D24E5B11}
 AppName=AirBridge Audio
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=Sudarshan Gautam
 AppPublisherURL=https://github.com/sudarshan-gautam/AirBridgeAudio
+SetupIconFile=app.ico
 DefaultDirName={autopf}\AirBridge Audio
 DefaultGroupName=AirBridge Audio
 AllowNoIcons=yes

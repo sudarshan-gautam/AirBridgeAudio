@@ -8,12 +8,21 @@ using System.IO;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
+
+[assembly: AssemblyTitle("AirBridge Audio")]
+[assembly: AssemblyDescription("Low-latency Windows PC to Phone Bluetooth Audio Bridge")]
+[assembly: AssemblyProduct("AirBridge Audio")]
+[assembly: AssemblyCompany("Sudarshan Gautam")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Sudarshan Gautam")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace AirBridgeAudio
 {
@@ -1086,7 +1095,7 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
 
             Label hintLbl = new Label
             {
-                Text = "Closing this window keeps AirBridge running in the system tray.",
+                Text = "Closing keeps AirBridge in the tray  •  by Sudarshan Gautam",
                 Location = new Point(16, 510),
                 Size = new Size(362, 24),
                 Font = new Font("Segoe UI", 8.5f),
@@ -1246,19 +1255,39 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
 
         private static Icon CreateTrayIcon()
         {
+            try
+            {
+                string exe = Process.GetCurrentProcess().MainModule.FileName;
+                if (!exe.EndsWith("powershell.exe", StringComparison.OrdinalIgnoreCase) && File.Exists(exe))
+                {
+                    Icon ex = Icon.ExtractAssociatedIcon(exe);
+                    if (ex != null) return ex;
+                }
+                string dir = string.IsNullOrEmpty(Program.LaunchScriptPath) ? AppDomain.CurrentDomain.BaseDirectory : Path.GetDirectoryName(Program.LaunchScriptPath);
+                string icoFile = Path.Combine(dir, "app.ico");
+                if (File.Exists(icoFile)) return new Icon(icoFile, 32, 32);
+            }
+            catch { }
+
             Bitmap bmp = new Bitmap(32, 32);
             using (Graphics g = Graphics.FromImage(bmp))
             {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.SmoothingMode = SmoothingMode.HighQuality;
                 g.Clear(Color.Transparent);
-                using (Brush bg = new SolidBrush(Color.FromArgb(24, 26, 34)))
+                using (Brush bg = new SolidBrush(Color.FromArgb(20, 23, 32)))
                     g.FillEllipse(bg, 1, 1, 30, 30);
-                using (Pen ring = new Pen(Color.FromArgb(250, 204, 21), 2.5f))
-                {
+                using (Pen ring = new Pen(Color.FromArgb(234, 179, 8), 2f))
                     g.DrawEllipse(ring, 2, 2, 28, 28);
-                    g.DrawArc(ring, 9, 9, 14, 14, -60, 120);
+                PointF[] spk = new PointF[] {
+                    new PointF(7, 13), new PointF(11, 13), new PointF(15, 9),
+                    new PointF(15, 23), new PointF(11, 19), new PointF(7, 19)
+                };
+                g.FillPolygon(new SolidBrush(Color.FromArgb(250, 204, 21)), spk);
+                using (Pen w = new Pen(Color.FromArgb(52, 211, 153), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                {
+                    g.DrawArc(w, 13, 11, 9, 10, -50, 100);
+                    g.DrawArc(w, 15, 8, 12, 16, -50, 100);
                 }
-                g.FillEllipse(new SolidBrush(Color.FromArgb(52, 211, 153)), 11, 12, 8, 8);
             }
             return Icon.FromHandle(bmp.GetHicon());
         }
