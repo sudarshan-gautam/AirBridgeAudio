@@ -30,8 +30,8 @@ jobs:
       - name: Package Portable ZIP
         shell: pwsh
         run: |
-          Copy-Item AirBridgeAudio.bat, app.ico, README.md, LICENSE dist\
-          Compress-Archive -Path dist\AirBridgeAudio.exe, dist\AirBridgeAudio.bat, dist\app.ico, dist\README.md, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Portable.zip -Force
+          Copy-Item AirBridgeAudio.cs, AirBridgeAudio.bat, Setup-Drivers.ps1, app.ico, README.md, LICENSE dist\
+          Compress-Archive -Path dist\AirBridgeAudio.exe, dist\AirBridgeAudio.cs, dist\AirBridgeAudio.bat, dist\Setup-Drivers.ps1, dist\app.ico, dist\README.md, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Portable.zip -Force
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
