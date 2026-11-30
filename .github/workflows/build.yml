@@ -1,0 +1,33 @@
+name: Build AirBridge Audio Windows App
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build AirBridgeAudio.exe
+        shell: cmd
+        run: |
+          mkdir dist
+          C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /target:winexe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /out:dist\AirBridgeAudio.exe AirBridgeAudio.cs
+          copy AirBridgeAudio.bat dist\
+          copy README.md dist\
+          copy LICENSE dist\
+
+      - name: Package ZIP
+        shell: pwsh
+        run: Compress-Archive -Path dist\* -DestinationPath AirBridgeAudio-Windows.zip
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirBridgeAudio-Windows
+          path: AirBridgeAudio-Windows.zip
