@@ -945,105 +945,194 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
     internal class DashboardForm : Form
     {
         private readonly PictureBox qrBox = new PictureBox();
-        private readonly Label urlLbl = new Label();
+        private readonly ComboBox ipSelect = new ComboBox();
         private readonly Label statusLbl = new Label();
+        private readonly Panel vuTrack = new Panel();
+        private readonly Panel vuFill = new Panel();
+        private readonly CheckBox autoStartChk = new CheckBox();
+        private readonly Button fwBtn = new Button();
         private readonly System.Windows.Forms.Timer uiTimer = new System.Windows.Forms.Timer();
-        private string currentUrl = "";
+        private string currentQrUrl = "";
+        private string lastIpKey = "";
 
-        public DashboardForm()
+        public DashboardForm(Icon appIcon)
         {
-            Text = "AirBridge Audio";
-            Size = new Size(380, 480);
+            Text = "AirBridge Audio v1.0";
+            Icon = appIcon;
+            Size = new Size(410, 585);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(18, 20, 26);
+            BackColor = Color.FromArgb(16, 17, 22);
             ForeColor = Color.WhiteSmoke;
 
             Label title = new Label
             {
                 Text = "AirBridge Audio",
-                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                Font = new Font("Segoe UI", 17, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 204, 21),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Dock = DockStyle.Top,
-                Height = 46
+                Location = new Point(16, 12),
+                Size = new Size(362, 34)
             };
 
             Label sub = new Label
             {
-                Text = "Scan QR or open the link below on your phone:",
-                Font = new Font("Segoe UI", 9.5f),
-                ForeColor = Color.LightGray,
+                Text = "1) Connect phone to Bluetooth speaker   2) Scan QR on phone:",
+                Font = new Font("Segoe UI", 9f),
+                ForeColor = Color.Silver,
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(16, 48),
-                Size = new Size(332, 22)
+                Size = new Size(362, 20)
             };
 
-            qrBox.Location = new Point(70, 78);
-            qrBox.Size = new Size(220, 220);
+            Panel qrCard = new Panel
+            {
+                Location = new Point(85, 76),
+                Size = new Size(224, 224),
+                BackColor = Color.White,
+                Padding = new Padding(6)
+            };
+            qrBox.Dock = DockStyle.Fill;
             qrBox.SizeMode = PictureBoxSizeMode.Zoom;
-            qrBox.BackColor = Color.White;
+            qrCard.Controls.Add(qrBox);
 
-            urlLbl.Location = new Point(16, 310);
-            urlLbl.Size = new Size(332, 32);
-            urlLbl.Font = new Font("Consolas", 11, FontStyle.Bold);
-            urlLbl.ForeColor = Color.FromArgb(250, 204, 21);
-            urlLbl.TextAlign = ContentAlignment.MiddleCenter;
-            urlLbl.Cursor = Cursors.Hand;
-            urlLbl.Click += (s, e) => { if (!string.IsNullOrEmpty(currentUrl)) Clipboard.SetText(currentUrl); statusLbl.Text = "Copied URL to clipboard!"; };
+            ipSelect.Location = new Point(28, 314);
+            ipSelect.Size = new Size(248, 28);
+            ipSelect.DropDownStyle = ComboBoxStyle.DropDownList;
+            ipSelect.Font = new Font("Consolas", 10f, FontStyle.Bold);
+            ipSelect.BackColor = Color.FromArgb(26, 29, 38);
+            ipSelect.ForeColor = Color.FromArgb(250, 204, 21);
+            ipSelect.SelectedIndexChanged += (s, e) => UpdateQrFromSelection();
 
-            statusLbl.Location = new Point(16, 346);
-            statusLbl.Size = new Size(332, 24);
-            statusLbl.Font = new Font("Segoe UI", 9.5f);
+            Button copyBtn = new Button
+            {
+                Text = "Copy URL",
+                Location = new Point(284, 313),
+                Size = new Size(82, 27),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(38, 42, 54),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            copyBtn.FlatAppearance.BorderColor = Color.FromArgb(60, 66, 82);
+            copyBtn.Click += (s, e) =>
+            {
+                if (!string.IsNullOrEmpty(currentQrUrl))
+                {
+                    Clipboard.SetText(currentQrUrl);
+                    statusLbl.Text = "Copied " + currentQrUrl;
+                }
+            };
+
+            Label vuLbl = new Label
+            {
+                Text = "Live PC Audio Output:",
+                Location = new Point(28, 352),
+                Size = new Size(160, 18),
+                Font = new Font("Segoe UI", 8.5f),
+                ForeColor = Color.DarkGray
+            };
+
+            vuTrack.Location = new Point(28, 374);
+            vuTrack.Size = new Size(338, 10);
+            vuTrack.BackColor = Color.FromArgb(32, 35, 44);
+            vuFill.Location = new Point(0, 0);
+            vuFill.Size = new Size(0, 10);
+            vuFill.BackColor = Color.FromArgb(52, 211, 153);
+            vuTrack.Controls.Add(vuFill);
+
+            statusLbl.Location = new Point(28, 392);
+            statusLbl.Size = new Size(338, 22);
+            statusLbl.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             statusLbl.ForeColor = Color.FromArgb(52, 211, 153);
             statusLbl.TextAlign = ContentAlignment.MiddleCenter;
 
-            Button fwBtn = new Button
-            {
-                Text = "Allow Firewall (Port 8765)",
-                Location = new Point(40, 382),
-                Size = new Size(138, 34),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(38, 42, 54),
-                ForeColor = Color.White
-            };
+            autoStartChk.Text = "Start automatically when Windows starts";
+            autoStartChk.Location = new Point(28, 424);
+            autoStartChk.Size = new Size(338, 24);
+            autoStartChk.Font = new Font("Segoe UI", 9.5f);
+            autoStartChk.ForeColor = Color.Gainsboro;
+            autoStartChk.Checked = AirBridgeTrayContext.IsAutoStartEnabled();
+            autoStartChk.CheckedChanged += (s, e) => AirBridgeTrayContext.SetAutoStart(autoStartChk.Checked);
+
+            fwBtn.Text = "Allow Firewall (8765)";
+            fwBtn.Location = new Point(28, 460);
+            fwBtn.Size = new Size(164, 36);
+            fwBtn.FlatStyle = FlatStyle.Flat;
+            fwBtn.BackColor = Color.FromArgb(38, 42, 54);
+            fwBtn.ForeColor = Color.White;
+            fwBtn.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            fwBtn.Cursor = Cursors.Hand;
+            fwBtn.FlatAppearance.BorderColor = Color.FromArgb(60, 66, 82);
             fwBtn.Click += (s, e) => AirBridgeTrayContext.AddFirewallRule();
 
             Button testBtn = new Button
             {
                 Text = "Play Test Chime",
-                Location = new Point(188, 382),
-                Size = new Size(138, 34),
+                Location = new Point(202, 460),
+                Size = new Size(164, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(234, 179, 8),
                 ForeColor = Color.Black,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                Cursor = Cursors.Hand
             };
+            testBtn.FlatAppearance.BorderSize = 0;
             testBtn.Click += (s, e) => AudioBridgeServer.TriggerTestChime();
 
-            Controls.AddRange(new Control[] { title, sub, qrBox, urlLbl, statusLbl, fwBtn, testBtn });
+            Label hintLbl = new Label
+            {
+                Text = "Closing this window keeps AirBridge running in the system tray.",
+                Location = new Point(16, 510),
+                Size = new Size(362, 24),
+                Font = new Font("Segoe UI", 8.5f),
+                ForeColor = Color.Gray,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
 
-            uiTimer.Interval = 500;
+            Controls.AddRange(new Control[] { title, sub, qrCard, ipSelect, copyBtn, vuLbl, vuTrack, statusLbl, autoStartChk, fwBtn, testBtn, hintLbl });
+
+            uiTimer.Interval = 180;
             uiTimer.Tick += (s, e) => RefreshUi();
             uiTimer.Start();
             RefreshUi();
         }
 
+        private void UpdateQrFromSelection()
+        {
+            if (ipSelect.SelectedItem == null) return;
+            string url = ipSelect.SelectedItem.ToString();
+            if (url != currentQrUrl)
+            {
+                currentQrUrl = url;
+                qrBox.Image = RenderQrBitmap(url, 212);
+            }
+        }
+
         private void RefreshUi()
         {
             List<string> ips = AudioBridgeServer.GetLocalIPv4Addresses();
-            string url = "http://" + ips[0] + ":" + AudioBridgeServer.Port;
-            if (url != currentUrl)
+            string key = string.Join("|", ips.ToArray());
+            if (key != lastIpKey)
             {
-                currentUrl = url;
-                urlLbl.Text = url;
-                qrBox.Image = RenderQrBitmap(url, 220);
+                lastIpKey = key;
+                ipSelect.Items.Clear();
+                foreach (string ip in ips)
+                    ipSelect.Items.Add("http://" + ip + ":" + AudioBridgeServer.Port);
+                if (ipSelect.Items.Count > 0) ipSelect.SelectedIndex = 0;
+                UpdateQrFromSelection();
             }
-            statusLbl.Text = string.Format("{0:0.0} kHz  •  Peak {1}%  •  {2} Phone(s) Connected",
-                AudioBridgeServer.CurrentSampleRate / 1000.0, AudioBridgeServer.CurrentPeakPercent, AudioBridgeServer.Clients.Count);
+
+            int peak = Math.Max(0, Math.Min(100, AudioBridgeServer.CurrentPeakPercent));
+            vuFill.Width = (int)(vuTrack.Width * (peak / 100.0));
+            vuFill.BackColor = peak > 82 ? Color.FromArgb(239, 68, 68) : Color.FromArgb(52, 211, 153);
+
+            statusLbl.Text = string.Format("{0:0.0} kHz  •  {1} Phone(s) Connected",
+                AudioBridgeServer.CurrentSampleRate / 1000.0, AudioBridgeServer.Clients.Count);
         }
 
         private static Bitmap RenderQrBitmap(string url, int pxSize)
@@ -1074,6 +1163,7 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
     internal class AirBridgeTrayContext : ApplicationContext
     {
         private readonly NotifyIcon trayIcon;
+        private readonly Icon appIcon;
         private DashboardForm dashboard;
         private readonly ToolStripMenuItem autoStartItem;
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -1082,12 +1172,13 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
         public AirBridgeTrayContext(int port, bool showWindow)
         {
             AudioBridgeServer.Start(port);
+            appIcon = CreateTrayIcon();
 
             autoStartItem = new ToolStripMenuItem("Start with Windows") { Checked = IsAutoStartEnabled() };
-            autoStartItem.Click += (s, e) => ToggleAutoStart();
+            autoStartItem.Click += (s, e) => { SetAutoStart(!IsAutoStartEnabled()); autoStartItem.Checked = IsAutoStartEnabled(); };
 
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("Show QR Code & URL", null, (s, e) => ShowDashboard());
+            menu.Items.Add("Open AirBridge Audio", null, (s, e) => ShowDashboard());
             menu.Items.Add("Allow Firewall (Port " + port + ")", null, (s, e) => AddFirewallRule());
             menu.Items.Add(autoStartItem);
             menu.Items.Add(new ToolStripSeparator());
@@ -1095,7 +1186,7 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
 
             trayIcon = new NotifyIcon
             {
-                Icon = CreateTrayIcon(),
+                Icon = appIcon,
                 Text = "AirBridge Audio (Port " + port + ")",
                 ContextMenuStrip = menu,
                 Visible = true
@@ -1107,26 +1198,25 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
 
         private void ShowDashboard()
         {
-            if (dashboard == null || dashboard.IsDisposed) dashboard = new DashboardForm();
+            if (dashboard == null || dashboard.IsDisposed) dashboard = new DashboardForm(appIcon);
             dashboard.Show();
             dashboard.BringToFront();
         }
 
-        private static bool IsAutoStartEnabled()
+        public static bool IsAutoStartEnabled()
         {
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, false))
                 return k != null && k.GetValue(AppName) != null;
         }
 
-        private void ToggleAutoStart()
+        public static void SetAutoStart(bool enable)
         {
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
             {
                 if (k == null) return;
-                if (IsAutoStartEnabled())
+                if (!enable)
                 {
                     k.DeleteValue(AppName, false);
-                    autoStartItem.Checked = false;
                 }
                 else
                 {
@@ -1135,7 +1225,6 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
                         ? ("\"" + Program.LaunchScriptPath + "\"")
                         : ("\"" + exe + "\" --minimized");
                     k.SetValue(AppName, cmd);
-                    autoStartItem.Checked = true;
                 }
             }
         }

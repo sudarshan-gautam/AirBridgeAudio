@@ -6,6 +6,9 @@ on:
     tags: [ 'v*' ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -13,21 +16,56 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build AirBridgeAudio.exe
+      - name: Generate App Icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap(64, 64)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = 'AntiAlias'
+          $g.Clear([System.Drawing.Color]::Transparent)
+          $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(24, 26, 34))
+          $g.FillEllipse($bg, 2, 2, 60, 60)
+          $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(250, 204, 21), 5)
+          $g.DrawEllipse($pen, 4, 4, 56, 56)
+          $g.DrawArc($pen, 18, 18, 28, 28, -60, 120)
+          $dot = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(52, 211, 153))
+          $g.FillEllipse($dot, 22, 24, 16, 16)
+          $icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+          $fs = [System.IO.File]::Create("app.ico")
+          $icon.Save($fs)
+          $fs.Close()
+
+      - name: Compile AirBridgeAudio.exe
         shell: cmd
         run: |
           mkdir dist
-          C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /target:winexe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /out:dist\AirBridgeAudio.exe AirBridgeAudio.cs
-          copy AirBridgeAudio.bat dist\
-          copy README.md dist\
-          copy LICENSE dist\
+          C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /target:winexe /win32icon:app.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /out:dist\AirBridgeAudio.exe AirBridgeAudio.cs
 
-      - name: Package ZIP
+      - name: Build Windows Installer (Inno Setup)
+        shell: cmd
+        run: |
+          iscc installer.iss
+
+      - name: Package Portable ZIP
         shell: pwsh
-        run: Compress-Archive -Path dist\* -DestinationPath AirBridgeAudio-Windows.zip
+        run: |
+          Copy-Item AirBridgeAudio.bat, README.md, LICENSE dist\
+          Compress-Archive -Path dist\AirBridgeAudio.exe, dist\AirBridgeAudio.bat, dist\README.md, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Portable.zip -Force
 
-      - name: Upload build artifact
+      - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: AirBridgeAudio-Windows
-          path: AirBridgeAudio-Windows.zip
+          path: |
+            dist/AirBridgeAudio-Setup.exe
+            dist/AirBridgeAudio-Portable.zip
+
+      - name: Create GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/AirBridgeAudio-Setup.exe
+            dist/AirBridgeAudio-Portable.zip
+          generate_release_notes: true
