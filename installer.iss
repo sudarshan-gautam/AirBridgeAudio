@@ -1,7 +1,7 @@
 [Setup]
 AppId={{7B2E4C9A-18D4-4E83-A1C9-6F38D24E5B11}
 AppName=AirBridge Audio
-AppVersion=1.0.2
+AppVersion=1.0.3
 AppPublisher=Sudarshan Gautam
 AppPublisherURL=https://github.com/sudarshan-gautam/AirBridgeAudio
 SetupIconFile=app.ico
@@ -29,6 +29,7 @@ Source: "AirBridgeAudio.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Setup-Drivers.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "HOW-TO-RUN.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

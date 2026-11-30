@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("AirBridge Audio")]
 [assembly: AssemblyCompany("Sudarshan Gautam")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Sudarshan Gautam")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 namespace AirBridgeAudio
 {
@@ -966,7 +966,7 @@ setInterval(async()=>{try{const r=await fetch('/status'),d=await r.json();docume
 
         public DashboardForm(Icon appIcon)
         {
-            Text = "AirBridge Audio v1.0.2";
+            Text = "AirBridge Audio v1.0.3";
             Icon = appIcon;
             Size = new Size(410, 585);
             FormBorderStyle = FormBorderStyle.FixedSingle;

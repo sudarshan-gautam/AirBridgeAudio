@@ -1,0 +1,71 @@
+====================================================================
+  AirBridge Audio - Quick Start Guide (by Sudarshan Gautam)
+  https://github.com/sudarshan-gautam/AirBridgeAudio
+====================================================================
+
+Use any iPhone or Android phone as a wireless / USB-C audio receiver
+for your Windows PC (so you can play PC audio on any Bluetooth
+speaker or headphones even if your PC Bluetooth is broken/missing).
+
+
+--------------------------------------------------------------------
+STEP 1: INSTALL OR RUN ON WINDOWS PC
+--------------------------------------------------------------------
+Option A (Full Installer - Recommended):
+  1. Double-click:  AirBridgeAudio-Setup.exe
+  2. If Windows asks "Windows protected your PC", click:
+       "More info" -> "Run anyway"
+  3. Keep all boxes checked (Desktop icon, Start automatically,
+     and Apple iPhone USB-C driver) and click Install.
+  4. AirBridge Audio will open with a QR Code on screen.
+
+Option B (If Windows 11 Smart App Control blocks .exe files):
+  1. Extract (Unzip) all files into a folder.
+  2. Double-click:  AirBridgeAudio.bat
+  3. Click "Yes" if Windows asks to allow port 8765 in Firewall.
+  4. AirBridge Audio will open with a QR Code on screen.
+
+
+--------------------------------------------------------------------
+STEP 2: CONNECT YOUR PHONE & BLUETOOTH SPEAKER
+--------------------------------------------------------------------
+1. Turn on your Bluetooth speaker/headphones (e.g. Marshall Emberton)
+   and connect it to your PHONE via Bluetooth.
+
+2. Connect your Phone to your PC using ONE of these two ways:
+
+   [BEST - Lowest Lag & Crystal Clear] iPhone USB-C Cable:
+     - Plug your iPhone into the PC with a USB-C / Lightning cable.
+     - Tap "Trust" on your iPhone if asked.
+     - Turn Personal Hotspot ON on your iPhone.
+     - (If using AirBridgeAudio.bat without Setup.exe, install
+       "Apple Devices" from Microsoft Store or run Setup-Drivers.ps1
+       as Admin once so iPhone USB Ethernet works.)
+
+   [WIRELESS] Same Wi-Fi Network (iPhone or Android):
+     - Connect both your PC and your Phone to the same Wi-Fi.
+     - (Tip: On Android, USB Tethering also works with zero lag!)
+
+
+--------------------------------------------------------------------
+STEP 3: PLAY AUDIO
+--------------------------------------------------------------------
+1. Scan the QR Code shown in the AirBridge Audio window on your PC
+   using your phone's camera (or type the http://... link into Safari
+   or Chrome on your phone).
+   * Note: Make sure the URL starts with http:// (NOT https://).
+
+2. On your phone screen, tap:
+     "TAP TO START LIVE AUDIO"
+
+3. Tips for best sound & convenience:
+   - Keep Windows volume at 90%-100% (do not mute Windows);
+     control loudness using your Bluetooth speaker or phone volume.
+   - To silence the PC's own speakers, plug spare earphones into the
+     laptop headphone jack.
+   - On iPhone, make sure the side Silent/Ring switch is NOT muted.
+   - You can close (X) the AirBridge Audio window on your PC anytime;
+     it stays running in the System Tray (^ arrow near the clock).
+   - On iPhone Safari, tap Share -> "Add to Home Screen" so it stays
+     its own separate app icon!
+====================================================================

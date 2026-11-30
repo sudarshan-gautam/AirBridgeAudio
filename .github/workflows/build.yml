@@ -27,11 +27,12 @@ jobs:
         run: |
           iscc installer.iss
 
-      - name: Package Portable ZIP
+      - name: Package Portable & Complete ZIPs
         shell: pwsh
         run: |
-          Copy-Item AirBridgeAudio.cs, AirBridgeAudio.bat, Setup-Drivers.ps1, app.ico, README.md, LICENSE dist\
-          Compress-Archive -Path dist\AirBridgeAudio.exe, dist\AirBridgeAudio.cs, dist\AirBridgeAudio.bat, dist\Setup-Drivers.ps1, dist\app.ico, dist\README.md, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Portable.zip -Force
+          Copy-Item AirBridgeAudio.cs, AirBridgeAudio.bat, Setup-Drivers.ps1, app.ico, README.md, HOW-TO-RUN.txt, LICENSE dist\
+          Compress-Archive -Path dist\AirBridgeAudio.exe, dist\AirBridgeAudio.cs, dist\AirBridgeAudio.bat, dist\Setup-Drivers.ps1, dist\app.ico, dist\README.md, dist\HOW-TO-RUN.txt, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Portable.zip -Force
+          Compress-Archive -Path dist\AirBridgeAudio-Setup.exe, dist\AirBridgeAudio.exe, dist\AirBridgeAudio.cs, dist\AirBridgeAudio.bat, dist\Setup-Drivers.ps1, dist\app.ico, dist\README.md, dist\HOW-TO-RUN.txt, dist\LICENSE -DestinationPath dist\AirBridgeAudio-Complete.zip -Force
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -39,6 +40,7 @@ jobs:
           name: AirBridgeAudio-Windows
           path: |
             dist/AirBridgeAudio-Setup.exe
+            dist/AirBridgeAudio-Complete.zip
             dist/AirBridgeAudio-Portable.zip
 
       - name: Create GitHub Release (on v* tags)
@@ -47,5 +49,6 @@ jobs:
         with:
           files: |
             dist/AirBridgeAudio-Setup.exe
+            dist/AirBridgeAudio-Complete.zip
             dist/AirBridgeAudio-Portable.zip
           generate_release_notes: true
